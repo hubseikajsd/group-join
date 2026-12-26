@@ -28,16 +28,21 @@ def render(group: bytes | None, dest: Path, *, personal: bytes | None = None):
     title = Path("course-title.txt").read_text(encoding="utf-8-sig").strip()
     if not title or len(title.splitlines()) != 1:
         raise ValueError("请在 course-title.txt 中填写一行课程标题。")
+    group_name = Path("group-name.txt").read_text(encoding="utf-8-sig").strip()
+    if not group_name or len(group_name.splitlines()) != 1:
+        raise ValueError("请在 group-name.txt 中填写一行群名。")
     template = Path("templates/index.html").read_text(encoding="utf-8")
     recovery = Path("templates/404.html").read_text(encoding="utf-8")
     if 'data-site="wechat-group-entry"' not in template or 'href="/group-join/"' not in recovery:
         raise ValueError("缺少入群首页或错误恢复入口。")
-    version = sha256((title + template + recovery).encode() + personal + (group or b"")).hexdigest()[:12]
+    version = sha256((title + "\n" + group_name + "\n" + template + recovery).encode()
+                     + personal + (group or b"")).hexdigest()[:12]
     if group and group == personal:
         raise ValueError("两张二维码不能相同。")
     values = {
         "TITLE": escape(title),
         "HEADING": escape(title),
+        "GROUP_NAME": escape(group_name),
         "VERSION": version,
         "STATE": "ready" if group else "waiting",
         "PERSONAL": image("personal", personal, "个人微信二维码", version),

@@ -28,6 +28,8 @@
       display:flex; flex-direction:column; align-items:center;
     }
     h2 {font-size:22px; line-height:1.4; font-weight:650; margin:0; display:flex; align-items:center; gap:10px}
+    #group-title {max-width:100%; overflow-wrap:anywhere; text-wrap:balance; font-size:clamp(17px,4.9vw,21px)}
+    #group-title span {flex-shrink:0}
     svg {height:23px; width:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
     h2 span {color:#087d53; background:#e6f7ee; display:grid; place-items:center; width:38px; height:38px; border-radius:13px}
     p {margin:0; font-size:15px; color:#50675e; text-wrap:balance; line-height:1.65}
@@ -50,6 +52,9 @@
       p {font-size:14px}
       #group-pending {width:100%; min-height:86px; margin:16px 0 0; flex-direction:row; gap:9px; border-radius:13px}
       #group-pending svg {width:23px; height:23px}
+      [data-state="ready"] body {padding-block:14px}
+      [data-state="ready"] section {padding:14px 12px 12px}
+      [data-state="ready"] .qr {margin:4px auto 0; width:clamp(220px,calc(50svh - 131px),294px); max-width:100%}
     }
     @media(max-height:710px) and (max-width:699px) {
       body {padding:12px}
@@ -57,6 +62,13 @@
       section {padding:15px 12px}
       .qr {width:min(100%,245px)}
       #group-pending {min-height:68px; margin:12px 0 0}
+      [data-state="ready"] body {padding-block:8px}
+      [data-state="ready"] main {gap:8px}
+      [data-state="ready"] h1 {margin:0; font-size:23px}
+      [data-state="ready"] h2 {font-size:17px}
+      [data-state="ready"] h2 span {width:28px; height:28px}
+      [data-state="ready"] section {padding:9px 10px}
+      [data-state="ready"] .qr {width:clamp(206px,calc(50svh - 99px),245px)}
     }
   </style>
 </head>
@@ -74,7 +86,7 @@
     <section aria-labelledby="group-title">
       <h2 id="group-title">
         <span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1a5 5 0 0 1 5-4.6h4a5 5 0 0 1 5 4.6v1M15.5 4.6a3.6 3.6 0 0 1 0 6.9M18 14.4c2.6.6 4 2.5 4 4.6v1"/></svg></span>
-        课程微信群
+        @@GROUP_NAME@@
       </h2>
       @@GROUP@@
     </section>
