@@ -1,0 +1,66 @@
+name: 检查群码并发布入群页
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: group-join-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 准备群码识别工具
+        run: |
+          if find qr -type f ! -name README.md -print -quit | grep -q .; then
+            python3 -m venv "$RUNNER_TEMP/groupqr"
+            "$RUNNER_TEMP/groupqr/bin/python" -m pip install --only-binary=:all: opencv-python-headless==4.12.0.88 numpy==2.2.6
+            echo "$RUNNER_TEMP/groupqr/bin" >> "$GITHUB_PATH"
+          fi
+      - name: 校验图片并生成静态首页
+        run: python3 scripts/build.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: 取回刚刚校验过的静态文件
+        uses: actions/download-artifact@v5
+        with:
+          name: github-pages
+          path: package
+      - name: 核对入口文件
+        run: |
+          mkdir _site
+          tar -xf package/artifact.tar -C _site
+          test -s _site/index.html && test -s _site/404.html && test -s _site/version.txt
+      - name: 发布到 GitHub Pages
+        id: publish
+        uses: actions/deploy-pages@v4
+      - name: 核对固定网址与发布版本
+        run: python3 scripts/check_live.py
