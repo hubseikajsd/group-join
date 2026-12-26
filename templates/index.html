@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f1f6f3">
-  <title>个人微信与微信群</title>
+  <title>@@TITLE@@</title>
   <link rel="icon" href="data:,">
   <style>
     * {box-sizing:border-box}
@@ -17,6 +17,11 @@
       font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
     }
     main {width:100%; max-width:800px; display:grid; gap:20px; margin:auto; grid-template-columns:1fr 1fr}
+    h1 {
+      grid-column:1/-1; margin:0 0 5px; text-align:center; color:#123e31;
+      font-size:clamp(25px,6.9vw,34px); line-height:1.35; letter-spacing:.05em;
+      font-weight:700; overflow-wrap:anywhere; text-wrap:balance;
+    }
     section {
       min-width:0; background:white; padding:28px 22px 26px; border:1px solid #e2ebe6;
       border-radius:24px; text-align:center; box-shadow:0 10px 35px #154a3010;
@@ -28,7 +33,7 @@
     p {margin:0; font-size:15px; color:#50675e; text-wrap:balance; line-height:1.65}
     .qr {display:block; width:100%; height:auto; margin:9px auto; max-width:294px; -webkit-touch-callout:default}
     #group-pending {
-      margin:28px 0; width:min(100%,254px); min-height:254px; display:flex;
+      margin:28px 0 0; width:min(100%,254px); min-height:254px; display:flex;
       flex-direction:column; align-items:center; justify-content:center; gap:12px;
       background:#f6faf8; border:1.5px dashed #b7d4c5; border-radius:17px;
       font-size:15px; color:#42735e; font-weight:500;
@@ -43,7 +48,7 @@
       h2 svg {width:20px; height:20px}
       .qr {width:min(100%,294px); margin:5px auto}
       p {font-size:14px}
-      #group-pending {width:100%; min-height:86px; margin:16px 0 12px; flex-direction:row; gap:9px; border-radius:13px}
+      #group-pending {width:100%; min-height:86px; margin:16px 0 0; flex-direction:row; gap:9px; border-radius:13px}
       #group-pending svg {width:23px; height:23px}
     }
     @media(max-height:710px) and (max-width:699px) {
@@ -51,27 +56,27 @@
       main {gap:12px}
       section {padding:15px 12px}
       .qr {width:min(100%,245px)}
-      #group-pending {min-height:68px; margin:12px 0}
+      #group-pending {min-height:68px; margin:12px 0 0}
     }
   </style>
 </head>
 <body>
-  <main aria-label="微信联系方式">
+  <main aria-labelledby="course-title">
+    <h1 id="course-title">@@HEADING@@</h1>
     <section aria-labelledby="contact-title">
       <h2 id="contact-title">
         <span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.1"/><path d="M4 20.5v-1a6 6 0 0 1 6-5.2h4a6 6 0 0 1 6 5.2v1"/></svg></span>
         个人微信
       </h2>
       @@PERSONAL@@
-      <p>长按识别二维码，添加我为微信好友。</p>
+      <p>长按二维码添加微信，咨询课程详情。</p>
     </section>
     <section aria-labelledby="group-title">
       <h2 id="group-title">
         <span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1a5 5 0 0 1 5-4.6h4a5 5 0 0 1 5 4.6v1M15.5 4.6a3.6 3.6 0 0 1 0 6.9M18 14.4c2.6.6 4 2.5 4 4.6v1"/></svg></span>
-        微信群
+        课程微信群
       </h2>
       @@GROUP@@
-      <p>@@HELP@@</p>
     </section>
   </main>
   <script>

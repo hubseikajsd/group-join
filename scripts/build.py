@@ -2,6 +2,7 @@
 
 from base64 import b64encode, b64decode
 from hashlib import sha256
+from html import escape
 import os
 from pathlib import Path
 from source_image import latest_image
@@ -24,22 +25,25 @@ def image(name: str, png: bytes, alt: str, version: str) -> str:
 def render(group: bytes | None, dest: Path, *, personal: bytes | None = None):
     if personal is None:
         personal = personal_png()
+    title = Path("course-title.txt").read_text(encoding="utf-8-sig").strip()
+    if not title or len(title.splitlines()) != 1:
+        raise ValueError("请在 course-title.txt 中填写一行课程标题。")
     template = Path("templates/index.html").read_text(encoding="utf-8")
     recovery = Path("templates/404.html").read_text(encoding="utf-8")
     if 'data-site="wechat-group-entry"' not in template or 'href="/group-join/"' not in recovery:
         raise ValueError("缺少入群首页或错误恢复入口。")
-    version = sha256((template + recovery).encode() + personal + (group or b"")).hexdigest()[:12]
+    version = sha256((title + template + recovery).encode() + personal + (group or b"")).hexdigest()[:12]
     if group and group == personal:
         raise ValueError("两张二维码不能相同。")
     values = {
+        "TITLE": escape(title),
+        "HEADING": escape(title),
         "VERSION": version,
         "STATE": "ready" if group else "waiting",
         "PERSONAL": image("personal", personal, "个人微信二维码", version),
         "GROUP": image("group", group, "微信群二维码", version) if group else (
             '<div id="group-pending"><svg aria-hidden="true" viewBox="0 0 24 24">'
             '<circle cx="12" cy="12" r="9"/><path d="M12 6.7V12l3.5 2"/></svg>群二维码待更新</div>'),
-        "HELP": ("长按群码加入群聊。若提示过期，可加我微信获取邀请。"
-                 if group else "想进群的话，可以先加我微信，留言「入群」。"),
     }
     for key, value in values.items():
         marker = f"@@{key}@@"
