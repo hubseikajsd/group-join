@@ -17,7 +17,8 @@ class DirectOnly(HTTPRedirectHandler):
 def check(dest: Path):
     opener = build_opener(DirectOnly())
     version = (dest / "version.txt").read_text(encoding="ascii")
-    checks = {"": "index.html", f"version.txt?t={version}": "version.txt"}
+    checks = {"": "index.html", f"version.txt?t={version}": "version.txt",
+              f"personal.png?v={version}": "personal.png"}
     if (dest / "group.png").is_file():
         checks[f"group.png?v={version}"] = "group.png"
     for path, filename in checks.items():
