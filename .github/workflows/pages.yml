@@ -28,6 +28,8 @@ jobs:
             echo "$RUNNER_TEMP/groupqr/bin" >> "$GITHUB_PATH"
           fi
       - name: 校验图片并生成静态首页
+        env:
+          PREVIEW_PNG: ${{ secrets.GROUP_JOIN_PREVIEW_14CB21A3 }}
         run: python3 scripts/build.py
       - uses: actions/upload-pages-artifact@v4
         with:

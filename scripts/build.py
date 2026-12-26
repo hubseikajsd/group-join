@@ -1,9 +1,19 @@
 """Build a single static invitation and its recovery page. Run from the repo root."""
 
-from base64 import b64encode
+from base64 import b64encode, b64decode
 from hashlib import sha256
+import os
 from pathlib import Path
 from source_image import latest_image
+
+
+def temporary_png() -> bytes:
+    # Only this locally decoded and verified preview may precede the first group upload.
+    # Its bytes are published on Pages, never stored in the Git tree.
+    data = b64decode(os.environ.get("PREVIEW_PNG", "").strip(), validate=True)
+    if sha256(data).hexdigest() != "14cb21a3d0c8e4496300e7d65729ce39be4cedbeb9a61f8c79b9a6e1536a532e":
+        raise ValueError("临时码未配置或校验失败，请上传正式群码。")
+    return data
 
 
 def render(png: bytes | None, dest: Path):
@@ -16,21 +26,13 @@ def render(png: bytes | None, dest: Path):
         data = b64encode(png).decode("ascii")
         values = {
             "STATE": "ready",
-            "HEADING": "加入微信群",
-            "HINT": "长按下方二维码，选择「识别图中二维码」",
             "IMAGE": (f'<img class="qr" id="group" src="./group.png?v={version}" '
-                      f'alt="微信群二维码" data-backup="data:image/png;base64,{data}">'),
-            "LABEL": "刷新二维码",
-            "TIP": "如果提示已过期，请联系邀请人更新群码。",
+                      f'alt="微信二维码" data-backup="data:image/png;base64,{data}">'),
         }
     else:
         values = {
             "STATE": "waiting",
-            "HEADING": "群二维码更新中",
-            "HINT": "请稍后再扫同一个码，或在这里刷新。",
-            "IMAGE": "",
-            "LABEL": "刷新查看",
-            "TIP": "如需立即入群，请联系邀请人。",
+            "IMAGE": "<p>群二维码更新中</p>",
         }
     for key, value in {**values, "VERSION": version}.items():
         marker = f"@@{key}@@"
@@ -48,7 +50,7 @@ def render(png: bytes | None, dest: Path):
         (dest / name).write_bytes(data)
     if {path.name for path in dest.iterdir()} != set(files):
         raise ValueError("输出目录有旧文件，请在干净的工作区中构建。")
-    print(f"静态首页检查通过 · {version} · {values['HEADING']}")
+    print(f"静态首页检查通过 · {version} · {values['STATE']}")
 
 
 if __name__ == "__main__":
@@ -58,6 +60,8 @@ if __name__ == "__main__":
         if source is not None:
             from validate_image import validate_image
             png = validate_image(source)
+        else:
+            png = temporary_png()
         render(png, Path("_site"))
     except ValueError as error:
         raise SystemExit(f"停止发布，保留线上页面。{error}")
